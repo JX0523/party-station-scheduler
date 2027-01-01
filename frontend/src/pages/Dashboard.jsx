@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { runSchedulingAlgorithm, resolveScheduleKey } from '../lib/scheduling-algorithm.js'
+import { isWeekBeyondDutyEnd } from '../lib/duty-end.js'
 import DaySelector from '../components/DaySelector.jsx'
 import HolidayPanel from '../components/HolidayPanel.jsx'
 
@@ -109,6 +110,11 @@ export default function Dashboard() {
     setGenerating(true)
     try {
       const cw = sem.current_week || 1
+      // 已超过值班截止周（如期末周）：不再自动生成，避免无意义的值班记录计入时长统计
+      if (isWeekBeyondDutyEnd(cw, sem)) {
+        showToast(`第 ${cw} 周已超过值班截止周，不自动生成排班`, 'info')
+        return
+      }
       const weekType = (sem.first_week_is_odd ? cw % 2 === 1 : cw % 2 === 0) ? '单周' : '双周'
       const otherWeekType = weekType === '单周' ? '双周' : '单周'
 

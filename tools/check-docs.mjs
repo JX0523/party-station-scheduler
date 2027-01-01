@@ -45,8 +45,8 @@ for (const [name, snippet] of mustImplement) {
 const testRows = Object.entries(docs).filter(([n]) => /README|CONTRIBUTING|答辩知识体系/.test(n))
 for (const [name, text] of testRows) {
   if (!text) continue
-  if (!/965/.test(text)) add(`${name}：没有出现 965（测试项数口径）`)
-  if (!/24\s*(个)?\s*(测试)?套件/.test(text)) add(`${name}：没有出现“24 个套件”口径`)
+  if (!/998/.test(text)) add(`${name}：没有出现 998（测试项数口径）`)
+  if (!/25\s*(个)?\s*(测试)?套件/.test(text)) add(`${name}：没有出现“25 个套件”口径`)
   // 历史遗留数字不应出现在“当前状态”表述里
   for (const stale of ['340 项', '324 项', '798 项']) {
     if (text.includes(stale)) add(`${name}：仍出现过期数字「${stale}」`)

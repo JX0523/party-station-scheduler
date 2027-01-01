@@ -3,7 +3,7 @@
 [![CI](https://github.com/JX0523/party-station-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/JX0523/party-station-scheduler/actions/workflows/ci.yml)
 [![Deploy](https://github.com/JX0523/party-station-scheduler/actions/workflows/deploy.yml/badge.svg)](https://github.com/JX0523/party-station-scheduler/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Tests](https://img.shields.io/badge/tests-965%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-998%20passed-brightgreen)
 
 为大学党员工作站设计的 **Web 排班管理系统**：管理员在浏览器上完成成员管理、课表录入、自动排班、请假替补、**按日期放假**、值班统计等全流程工作，替代手工排班。
 
@@ -31,6 +31,7 @@
   周次自动推算 + 写入前预览核对，可一键清理放假日的排班
 - **成员停用**：退出成员可「停用」而非删除——不再参与排班，**历史记录与统计全部保留**
 - **一般/紧急模式**：紧急模式允许连续值班，人手紧张时兜底
+- **值班截止周**（2027-01 新增）：期末周后可停止排班——「学期设置 → 值班截止周」设到第 N 周后，之后的周不再自动/手动生成排班，也不计入值班时长统计；可一键清理截止周之后的旧排班
 - **统计导出**：按周/整学期汇总值班时长，导出 Excel
 
 ## 技术栈
@@ -41,7 +42,7 @@
 | 数据 | Supabase：PostgreSQL 15、Auth（邮箱密码）、RLS 行级安全 |
 | 导出 | SheetJS (xlsx) |
 | 部署 | GitHub Pages + Netlify，GitHub Actions 自动构建 |
-| 测试 | 单元 + 模糊 + 冒烟 + 授权合规（**965 项检查**：含 400 随机场景、16 项页面真实渲染、42 项 DB 授权检查、13 项分享功能链路） |
+| 测试 | 单元 + 模糊 + 冒烟 + 授权合规（**998 项检查**：含 400 随机场景、16 项页面真实渲染、42 项 DB 授权检查、13 项分享功能链路） |
 
 ## 项目结构
 
@@ -58,7 +59,7 @@
 │   ├── src/pages/  src/components/          # 页面与组件
 │   └── vendor/xlsx-0.20.3.tgz               # 内置修复版依赖（离线可装）
 ├── database/                                # schema.sql + 迁移脚本 + seed-demo.sql（演示数据）
-├── test-*.mjs                               # 24 个测试套件（965 项检查，含界面测试）
+├── test-*.mjs                               # 25 个测试套件（998 项检查，含界面测试）
 ├── tools/                                   # 运维脚本：系统审计 / 数据备份 / 数据恢复
 └── .github/                                 # CI、部署、保活、Issue/PR 模板
 ```
@@ -83,7 +84,7 @@ for f in test-*.mjs; do node "$f" | tail -1; done
 
 **测试说明**
 
-- 24 个套件、**965 项检查**，全部通过约 40 秒（本机）；
+- 24 个套件、**998 项检查**，全部通过约 40 秒（本机）；
 - `test-xlsx.mjs`、`test-runtime-smoke.mjs` 以及全部 `test-*-ui.mjs` **依赖构建产物**：
   没 `npm ci` 或没 `npm run build` 时会自动跳过并打印提示（不算失败）；
 - 想拿到完整 965 项：先 `cd frontend && npm ci && npm run build`，再回到根目录跑上面那行；
@@ -161,6 +162,7 @@ GitHub Actions 部署时通过仓库 Secrets 注入：`VITE_SUPABASE_URL`、`VIT
 | test-course-ui.mjs | 13 | 课表页：单双周分离、21 格（7 天 × 3 档）保存、复制到另一周 |
 | test-dashboard-ui.mjs | 10 | 首页：本周无排班自动生成、已有排班不覆盖 |
 | test-doc-claims.mjs | 25 | 文档一致性：配额公式、每周上限、放假、紧急模式、调休、源码常量 |
+| test-duty-end.mjs | 33 | 值班截止周：学期截止周计算、越界钳制、生成守卫、清理动作 |
 | test-edge-cases.mjs | 20 | 极端输入、功能叠加、并发边界 |
 | test-equivalence-classes.mjs | 62 | 等价类全覆盖（8 个维度） |
 | test-fixed-behaviors.mjs | 14 | 关键修复回归 |
@@ -177,7 +179,7 @@ GitHub Actions 部署时通过仓库 Secrets 注入：`VITE_SUPABASE_URL`、`VIT
 | test-share-route.mjs | 45 | 只读分享：免登录、生成/停用/复制/删除、错误态、空态、深链、自动刷新 |
 | test-stats-ui.mjs | 10 | 统计导出：时长/请假次数计算、导出不报错、视图切换 |
 | test-xlsx.mjs | 8 | Excel 导入导出往返（xlsx 0.20.3） |
-| **合计** | **965** | 全部通过（CI 每次提交都会跑；界面测试需先构建） |
+| **合计** | **998** | 全部通过（CI 每次提交都会跑；界面测试需先构建） |
 
 ## 已知注意点
 

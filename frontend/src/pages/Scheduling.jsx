@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { runSchedulingAlgorithm, resolveScheduleKey } from '../lib/scheduling-algorithm.js'
+import { isWeekBeyondDutyEnd, resolveDutyEndWeek } from '../lib/duty-end.js'
 import DaySelector from '../components/DaySelector.jsx'
 
 const ALL_DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
@@ -61,6 +62,9 @@ export default function Scheduling() {
   }
 
   const isLocked = semesterConfig?.current_week ? weekNumber < semesterConfig.current_week : false
+  // 值班截止周（学期设置里可随时调整）：超过之后不再生成排班
+  const dutyEndWeek = resolveDutyEndWeek(semesterConfig)
+  const isBeyondDutyEnd = semesterConfig ? isWeekBeyondDutyEnd(weekNumber, semesterConfig) : false
 
   // ===== 编辑时段人数 =====
   function startEdit(day, slot) {
@@ -102,6 +106,7 @@ export default function Scheduling() {
   async function handleGenerate() {
     if (!semesterConfig) return showToast('请先设置学期配置', 'error')
     if (isLocked) return showToast('该周已结束，排班已锁定不可修改', 'error')
+    if (isBeyondDutyEnd) return showToast(`第 ${weekNumber} 周已超过值班截止周（第 ${dutyEndWeek} 周），不生成排班`, 'error')
     if (generatingRef.current) return  // 防止并发生成
     generatingRef.current = true
     setGenerating(true)
@@ -282,7 +287,7 @@ export default function Scheduling() {
               🔒 已锁定
             </span>
           )}
-          {!isLocked && (
+          {!isLocked && !isBeyondDutyEnd && (
             <button className="btn btn-primary btn-large" onClick={handleGenerate} disabled={generating}>
               {generating ? '⏳ 生成中...' : '🔄 自动生成排班'}
             </button>
@@ -302,6 +307,16 @@ export default function Scheduling() {
         }}>
           📌 该周排班已结束并锁定。如需查看统计请前往
           <a href="/stats" style={{ color: '#C41E3A', fontWeight: 600, marginLeft: 4 }}>统计导出</a> 页面。
+        </div>
+      )}
+
+      {isBeyondDutyEnd && !isLocked && (
+        <div style={{
+          background: '#e8f5e9', border: '1px solid #a5d6a7', borderRadius: 8,
+          padding: '12px 16px', marginBottom: 16, fontSize: 14, color: '#1b5e20'
+        }}>
+          ⛔ 第 {weekNumber} 周已超过值班截止周（第 {dutyEndWeek} 周）：本周不参与排班，不会自动生成，也不计入值班时长统计。
+          如需调整截止周，请到 <a href="/semester" style={{ color: '#C41E3A', fontWeight: 600 }}>学期设置</a> 修改「值班截止周」。
         </div>
       )}
 
